@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Check, Clock, Copy, Crown, ListChecks, LogOut, Play, Share2, Swords, Trophy, Users } from "lucide-react";
 import Quiz from "../components/Quiz.jsx";
+import ShareResult from "../components/ShareResult.jsx";
 import { api } from "../api.js";
 import { useAuth } from "../components/AuthContext.jsx";
 import { PAPER_NAMES } from "../papers.js";
@@ -293,6 +294,7 @@ export default function Room() {
             <Standings players={snap.players} total={room.questionCount} />
             {me?.finished && <p className="muted small">You scored {me.scorePct}% ({me.correct}/{room.questionCount}) in {formatDuration(me.timeTaken)}.</p>}
           </section>
+          {me?.finished && <ShareResult me={me} players={snap.players} room={room} code={code} finished={finished} />}
           <div className="row-gap">
             {finished && isHost && <button className="btn btn-primary" onClick={rematch} disabled={busy}>Rematch <ArrowRight size={16} /></button>}
             {quizMounted && me?.finished && <button className="btn btn-ghost" onClick={() => setView("play")}>Review my answers</button>}

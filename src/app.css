@@ -575,3 +575,25 @@ svg { flex-shrink: 0; }
 .qform-input:focus { outline: none; box-shadow: var(--in-sm), 0 0 0 3px var(--ring); }
 .qform-option .icon-btn { width: 32px; height: 32px; }
 @media (max-width: 900px) { .builder { grid-template-columns: 1fr; } .builder-bank { position: static; max-height: none; } }
+
+/* ═══ share result ══════════════════════════════════════════════════════ */
+.share { margin-top: 26px; }
+.share-grid { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 28px; align-items: start; margin-top: 16px; }
+.share-preview { border-radius: 22px; overflow: hidden; box-shadow: var(--out); line-height: 0; }
+.share-preview canvas { width: 100%; height: auto; display: block; }
+.share-side { display: grid; gap: 18px; }
+.share-group { display: grid; gap: 10px; justify-items: start; }
+.share-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.swatches { display: flex; gap: 12px; }
+.swatch { width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; display: grid; place-items: center; box-shadow: var(--out-xs); }
+.swatch.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.share-social { display: flex; flex-wrap: wrap; gap: 10px; }
+.share-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--bg); box-shadow: var(--out-xs); }
+.share-chip:hover { color: var(--primary); } .share-chip:active { box-shadow: var(--in-sm); }
+.share-note { min-height: 20px; font-size: 13.5px; color: var(--good); font-weight: 600; }
+@media (max-width: 760px) {
+  .share-grid { grid-template-columns: 1fr; }
+  .share-preview { max-width: 340px; margin: 0 auto; width: 100%; }
+  .share-actions .btn { flex: 1 1 calc(50% - 6px); }
+}
