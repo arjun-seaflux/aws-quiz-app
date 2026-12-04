@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, Dices, Layers3, Lock, NotebookPen, Radar, Target, Timer, Lightbulb } from "lucide-react";
+import { ArrowRight, BookOpen, Dices, Layers3, NotebookPen, Radar, Target, Timer, Lightbulb } from "lucide-react";
 import { useAuth } from "../components/AuthContext.jsx";
 import { useNotes } from "../hooks/useNotes.js";
 import { PAPER_NAMES, paperSize, totalPaper } from "../papers.js";
-import { PASS_MARK, UNLOCK_THRESHOLD, computeUnlocked } from "../scores.js";
+import { PASS_MARK } from "../scores.js";
 
 const GROUPS = [
   { title: "Practice Papers", papers: totalPaper.filter((n) => n <= 6) },
@@ -25,26 +25,25 @@ function Ring({ value }) {
   );
 }
 
-function PaperCard({ num, score, locked, mode }) {
+function PaperCard({ num, score, mode }) {
   const navigate = useNavigate();
-  const status = locked ? "locked" : score == null ? "new" : score >= PASS_MARK ? "passed" : "retry";
-  const label = { locked: "Locked", new: "Not started", passed: "Passed", retry: "Keep going" }[status];
+  const status = score == null ? "new" : score >= PASS_MARK ? "passed" : "retry";
+  const label = { new: "Not started", passed: "Passed", retry: "Keep going" }[status];
   return (
     <button
       className={`paper-card paper-card--${status}`}
-      disabled={locked}
       onClick={() => navigate(`/practice/${num}${mode === "practice" ? "?mode=practice" : ""}`)}
     >
       <div className="paper-card-top">
-        <span className="paper-num">{locked ? <Lock size={20} /> : num}</span>
-        {score != null && !locked ? <Ring value={score} /> : null}
+        <span className="paper-num">{num}</span>
+        {score != null ? <Ring value={score} /> : null}
       </div>
       <h3>{PAPER_NAMES[num]}</h3>
       <p className="muted">{paperSize(num)} questions · {mode === "practice" ? "untimed" : "130 min"}</p>
       <div className="paper-card-foot">
         <span className={`pill pill--${status}`}>{label}</span>
         <span className="paper-go">
-          {locked ? `Score ${UNLOCK_THRESHOLD}% on paper ${num - 1}` : <>{score == null ? "Start" : "Retake"} <ArrowRight size={14} /></>}
+          <>{score == null ? "Start" : "Retake"} <ArrowRight size={14} /></>
         </span>
       </div>
     </button>
@@ -110,7 +109,6 @@ export default function Practice() {
     try { return localStorage.getItem("practice_mode") === "practice" ? "practice" : "exam"; } catch { return "exam"; }
   });
   const pick = (m) => { setMode(m); try { localStorage.setItem("practice_mode", m); } catch { /* ignore */ } };
-  const unlocked = computeUnlocked(scores, totalPaper.length);
   const passed = totalPaper.filter((n) => (scores[n] ?? 0) >= PASS_MARK).length;
 
   return (
@@ -119,7 +117,7 @@ export default function Practice() {
         <div>
           <h1>Practice</h1>
           <p className="muted">
-            65 questions per paper · {PASS_MARK}% to pass · score {UNLOCK_THRESHOLD}% to unlock the next paper.
+            65 questions per paper · {PASS_MARK}% to pass · every paper is open, in any order.
           </p>
         </div>
         <div className="page-head-side">
@@ -139,7 +137,7 @@ export default function Practice() {
 
       <div className="mode-switch" role="group" aria-label="Paper mode">
         <button className={mode === "exam" ? "on" : ""} onClick={() => pick("exam")} aria-pressed={mode === "exam"}>
-          <Timer size={16} /> Exam mode <small>timed · scored · unlocks papers</small>
+          <Timer size={16} /> Exam mode <small>timed · scored</small>
         </button>
         <button className={mode === "practice" ? "on" : ""} onClick={() => pick("practice")} aria-pressed={mode === "practice"}>
           <Lightbulb size={16} /> Practice mode <small>untimed · instant answers</small>
@@ -151,7 +149,7 @@ export default function Practice() {
           <h2 className="section-title">{g.title}</h2>
           <div className="paper-grid">
             {g.papers.map((n) => (
-              <PaperCard key={n} num={n} score={scores[n]} locked={!unlocked[n]} mode={mode} />
+              <PaperCard key={n} num={n} score={scores[n]} mode={mode} />
             ))}
           </div>
         </section>

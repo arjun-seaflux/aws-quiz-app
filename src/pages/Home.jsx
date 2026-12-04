@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, BookOpen, ClipboardList } from "lucide-react";
 import { useAuth } from "../components/AuthContext.jsx";
 import { PAPER_NAMES, TOTAL_QUESTIONS, totalPaper } from "../papers.js";
-import { PASS_MARK, UNLOCK_THRESHOLD, computeUnlocked } from "../scores.js";
+import { PASS_MARK } from "../scores.js";
 import { firstName } from "../utils/format.js";
 import StreakCard from "../components/StreakCard.jsx";
 
@@ -21,8 +21,7 @@ function HomeStreak() {
 function ProgressCard() {
   const { user, scores, setModal } = useAuth();
   const done = totalPaper.filter((n) => (scores[n] ?? 0) >= PASS_MARK).length;
-  const unlocked = computeUnlocked(scores, totalPaper.length);
-  const next = totalPaper.find((n) => unlocked[n] && (scores[n] ?? 0) < UNLOCK_THRESHOLD);
+  const next = totalPaper.find((n) => (scores[n] ?? 0) < PASS_MARK);
   const pct = Math.round((done / totalPaper.length) * 100);
 
   return (

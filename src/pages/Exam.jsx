@@ -6,7 +6,6 @@ import Dialog from "../components/Dialog.jsx";
 import { api } from "../api.js";
 import { useAuth } from "../components/AuthContext.jsx";
 import { loadPaper, totalPaper } from "../papers.js";
-import { computeUnlocked } from "../scores.js";
 
 const EXAM_MS = 130 * 60 * 1000;
 const localKey = (n) => `exam_draft_${n}`;
@@ -45,10 +44,9 @@ export default function Exam() {
   const loaded = useRef(false);
 
   const valid = totalPaper.includes(n);
-  const locked = ready && valid && !computeUnlocked(scores, totalPaper.length)[n];
 
   useEffect(() => {
-    if (!valid || !ready || locked) return;
+    if (!valid || !ready) return;
     let live = true;
     setQuestions(null); setError(false);
     loadPaper(n).then((q) => live && setQuestions(q)).catch(() => live && setError(true));
@@ -74,7 +72,6 @@ export default function Exam() {
   const onComplete = useCallback((num, pct, d) => { clearDraft(user, n); return recordAttempt(num, pct, d); }, [recordAttempt, user, n]);
 
   if (!valid) return <Navigate to="/practice" replace />;
-  if (locked && !questions) return <Navigate to="/practice" replace />;
 
   if (error)
     return (
